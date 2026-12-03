@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.spec
+.logix_copilot_backup/
+.l5x_copilot_backup/
+*.l5xc-tmp
+# File di progetto reali del cliente: non versionati
+File_Esempio_L5X/
+# Scritto da build.bat (data della build e commit)
+_build_info.py
+
+# Impostazioni locali di Claude Code, screenshot e skill
+.claude/

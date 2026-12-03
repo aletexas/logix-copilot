@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.00" TargetName="Complessa" TargetType="Rung" TargetCount="12" ContainsContext="true" Owner="Tecnico" ExportDate="Thu Nov 05 10:07:00 2026" ExportOptions="References NoRawData L5KData DecoratedData Context RoutineLabels AliasReferences IOTags NoStringData ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Context" Name="Impianto_Demo">
+<DataTypes Use="Context">
+</DataTypes>
+<Tags Use="Context">
+<Tag Name="Matrix" TagType="Base" DataType="DINT" Dimensions="4 4" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Matrice 4x4]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]]>
+</Data>
+</Tag>
+</Tags>
+<Programs Use="Context">
+<Program Use="Context" Name="MainProgram">
+<Routines Use="Context">
+<Routine Use="Context" Name="Complessa">
+<RLLContent Use="Context">
+<Rung Use="Target" Number="10" Type="N">
+<Comment>
+<![CDATA[Rami annidati su tre livelli]]>
+</Comment>
+<Text>
+<![CDATA[XIC(Auto)[XIC(Sens[3])[XIO(Fault.Bit[2]),XIC(Override)],XIC(Matrix[i,j].Ready)]CPT(Out,ABS(A-B)*2);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="11" Type="N">
+<Text>
+<![CDATA[CPT(Result,(A+B)*SIN(Angle/2.0)-Array[Idx+1,2]);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="12" Type="N">
+<Text>
+<![CDATA[[,XIC(a)]OTE(b);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="13" Type="N">
+<Comment>
+<![CDATA[Rung vuoto]]>
+</Comment>
+<Text>
+<![CDATA[;]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="14" Type="N">
+<Text>
+<![CDATA[XIC(x)[XIC(a),XIO(b)[XIC(c),XIC(d)],]OTE(y);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="15" Type="N">
+<Text>
+<![CDATA[CMP(ABS(Speed - Target) > 10.5)OTE(Alarm);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="16" Type="N">
+<Text>
+<![CDATA[XIC(Bit)ONS(OneShot)ADD(Count,1,Count)COP(Source[0],Dest[0],10);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="17" Type="N">
+<Text>
+<![CDATA[[XIC(AUT) ,XIC(MAN) XIC(clock05.Uscita) ]OTE(LMP_MARCIA);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="18" Type="N">
+<Text>
+<![CDATA[XIC(Start)[MUL(T_Lavoro,1000,T0.PRE) TON(T0,?,?) ,OTE(Uscita) ];]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="19" Type="N">
+<Text>
+<![CDATA[DCS(DCS_ESTOP_1,EMERGENCY STOP,EQUIVALENT - ACTIVE HIGH,50,MANUAL,AUTOMATIC,ESTOP_1_CH0,ESTOP_1_CH1,ESTOP_1_CHS_Status,ResetGenerale);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="20" Type="N">
+<Text>
+<![CDATA[XIC(Matrix[Idx[2],3].0)LIMIT(0,Matrix[0,0],29)MOVE(Tab[Matrix[1,1]].Val,Out[ (Idx+1) ]);]]>
+</Text>
+</Rung>
+<Rung Use="Target" Number="21" Type="N">
+<Text>
+<![CDATA[AFI()[NOP() ,[[XIC(z) ,XIC(w) ] ,] ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+</Controller>
+</RSLogix5000Content>

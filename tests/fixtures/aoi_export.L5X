@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.00" TargetName="Rampa" TargetType="AddOnInstructionDefinition" TargetRevision="1.2 " TargetLastEdited="2026-10-20T08:15:00.000Z" ContainsContext="true" Owner="Tecnico" ExportDate="Thu Nov 05 10:05:00 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans">
+  <Controller Use="Context" Name="Impianto_Demo">
+    <DataTypes Use="Context">
+    </DataTypes>
+    <AddOnInstructionDefinitions Use="Context">
+      <EncodedData EncodedType="AddOnInstructionDefinition" Name="Protetta" Class="Standard" Revision="1.0" Vendor="Fornitore" EditedDate="2021-09-03T15:15:56.645Z" SoftwareRevision="v33.00" EncryptionConfig="9">
+        <Description>
+<![CDATA[AOI protetta di terze parti]]>
+        </Description>
+        <Parameters>
+          <Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only"/>
+          <Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only"/>
+          <Parameter Name="Ingresso" TagType="Base" DataType="REAL" Usage="Input" Radix="Float" Required="true" Visible="true" ExternalAccess="Read/Write"/>
+        </Parameters>
+        <EncodedSource>
+<![CDATA[QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo=]]>
+        </EncodedSource>
+      </EncodedData>
+      <AddOnInstructionDefinition Use="Target" Name="Rampa" Class="Standard" Revision="1.2" ExecutePrescan="true" ExecutePostscan="false" ExecuteEnableInFalse="true" CreatedDate="2024-01-10T09:00:00.000Z" CreatedBy="DEMO\tecnico" EditedDate="2026-10-20T08:15:00.000Z" EditedBy="DEMO\tecnico" SoftwareRevision="v38.00">
+        <Description>
+<![CDATA[Rampa lineare di un valore analogico]]>
+        </Description>
+        <Parameters>
+          <Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+            <Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+            </Description>
+          </Parameter>
+          <Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+            <Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+            </Description>
+          </Parameter>
+          <Parameter Name="Target" TagType="Base" DataType="REAL" Usage="Input" Radix="Float" Required="true" Visible="true" ExternalAccess="Read/Write">
+            <Description>
+<![CDATA[Valore di destinazione]]>
+            </Description>
+          </Parameter>
+          <Parameter Name="Passo" TagType="Base" DataType="REAL" Usage="Input" Radix="Float" Required="true" Visible="true" ExternalAccess="Read/Write"/>
+          <Parameter Name="Uscita" TagType="Base" DataType="REAL" Usage="Output" Radix="Float" Required="true" Visible="true" ExternalAccess="Read Only"/>
+          <Parameter Name="Arrivato" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="true" ExternalAccess="Read Only"/>
+        </Parameters>
+        <LocalTags>
+          <LocalTag Name="Delta" DataType="REAL" Radix="Float" ExternalAccess="None">
+            <DefaultData Format="L5K">
+<![CDATA[0.00000000e+000]]>
+            </DefaultData>
+            <DefaultData Format="Decorated">
+              <DataValue DataType="REAL" Radix="Float" Value="0.0"/>
+            </DefaultData>
+          </LocalTag>
+        </LocalTags>
+        <Routines>
+          <Routine Name="Logic" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Comment>
+<![CDATA[Calcolo scostamento]]>
+                </Comment>
+                <Text>
+<![CDATA[SUB(Target,Uscita,Delta);]]>
+                </Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Text>
+<![CDATA[[GRT(Delta,Passo) ADD(Uscita,Passo,Uscita) ,LES(Delta,-Passo) SUB(Uscita,Passo,Uscita) ,LIMIT(-Passo,Delta,Passo) MOV(Target,Uscita) ];]]>
+                </Text>
+              </Rung>
+              <Rung Number="2" Type="N">
+                <Text>
+<![CDATA[EQU(Uscita,Target)OTE(Arrivato);]]>
+                </Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+          <Routine Name="Prescan" Type="ST">
+            <STContent>
+              <Line Number="0">
+<![CDATA[Uscita := 0.0;]]>
+              </Line>
+              <Line Number="1">
+<![CDATA[Arrivato := 0;]]>
+              </Line>
+            </STContent>
+          </Routine>
+          <Routine Name="EnableInFalse" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Text>
+<![CDATA[MOV(Target,Uscita);]]>
+                </Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </AddOnInstructionDefinition>
+    </AddOnInstructionDefinitions>
+  </Controller>
+</RSLogix5000Content>

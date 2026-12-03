@@ -1,0 +1,4 @@
+# I file L5X devono restare byte-per-byte identici: niente conversione dei fine riga.
+*.L5X -text
+*.l5x -text
+*.bat text eol=crlf

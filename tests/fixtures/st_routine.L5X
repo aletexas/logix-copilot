@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.00" TargetName="Calcolo" TargetType="Routine" TargetSubType="ST" ContainsContext="true" Owner="Tecnico" ExportDate="Thu Nov 05 10:11:00 2026" ExportOptions="References NoRawData L5KData DecoratedData Context RoutineLabels AliasReferences IOTags NoStringData ForceProtectedEncoding AllProjDocTrans">
+    <Controller Use="Context" Name="Impianto_Demo">
+        <Programs Use="Context">
+            <Program Use="Context" Name="MainProgram">
+                <Routines Use="Context">
+                    <Routine Use="Target" Name="Calcolo" Type="ST">
+                        <STContent>
+                            <Line Number="0">
+<![CDATA[// Calcolo portata e allarmi]]>
+                            </Line>
+                            <Line Number="1">
+<![CDATA[(* Commento a blocco]]>
+                            </Line>
+                            <Line Number="2">
+<![CDATA[   su più righe *)]]>
+                            </Line>
+                            <Line Number="3">
+<![CDATA[]]>
+                            </Line>
+                            <Line Number="4">
+<![CDATA[Portata := (Livello - LivelloPrec) * 16#FF / 2#1010 + 1.5e3;]]>
+                            </Line>
+                            <Line Number="5">
+<![CDATA[/* commento stile C */]]>
+                            </Line>
+                            <Line Number="6">
+<![CDATA[IF Portata > 100.0 THEN]]>
+                            </Line>
+                            <Line Number="7">
+<![CDATA[	Msg := 'fine ]]]]><![CDATA[>';]]>
+                            </Line>
+                            <Line Number="8">
+<![CDATA[ELSIF Portata < 0.0 THEN]]>
+                            </Line>
+                            <Line Number="9">
+<![CDATA[	Msg := "negativa";]]>
+                            </Line>
+                            <Line Number="10">
+<![CDATA[ELSE]]>
+                            </Line>
+                            <Line Number="11">
+<![CDATA[	FOR i := 0 TO 9 BY 1 DO]]>
+                            </Line>
+                            <Line Number="12">
+<![CDATA[		Buffer[i] := 0;]]>
+                            </Line>
+                            <Line Number="13">
+<![CDATA[	END_FOR;]]>
+                            </Line>
+                            <Line Number="14">
+<![CDATA[END_IF;]]>
+                            </Line>
+                            <Line Number="15">
+<![CDATA[]]>
+                            </Line>
+                        </STContent>
+                    </Routine>
+                </Routines>
+            </Program>
+        </Programs>
+    </Controller>
+</RSLogix5000Content>

@@ -1,0 +1,118 @@
+"""Traduzioni inglesi: albero del progetto, elenco tag, finestre dei tag, schede informative."""
+
+EN = {
+    # ui/tree.py
+    "Filtra per nome…": "Filter by name…",
+    "Routine {type}": "{type} routine",
+    "Sola lettura: {reason}": "Read-only: {reason}",
+    "Routine principale": "Main routine",
+    "Modificata nell'ultimo aggiornamento": "Changed in the last update",
+    "  (contesto)": "  (context)",
+    "Parametri e tag locali": "Parameters and Local Tags",
+    "{n} tag — doppio clic per l'elenco": "{n} tags — double-click for the list",
+    "\nAOI protetta": "\nProtected AOI",
+    "Configurazione I/O": "I/O Configuration",
+    "Slot {addr}": "Slot {addr}",
+    "Indirizzo {addr}": "Address {addr}",
+    "Modulo inibito": "Module inhibited",
+    "Controller {name}": "Controller {name}",
+    "{type} {name}  (esportazione parziale)": "{type} {name}  (partial export)",
+    "Tag del controller": "Controller Tags",
+    "{n} tag del controller — doppio clic per l'elenco completo dei tag":
+        "{n} controller tags — double-click for the full tag list",
+    "Gestore guasti del controller": "Controller Fault Handler",
+    "Gestore power-up": "Power-Up Handler",
+    "Task": "Tasks",
+    " ({rate} ms)": " ({rate} ms)",
+    "Task {type}": "{type} task",
+    "Priorità {n}": "Priority {n}",
+    "Watchdog {n} ms": "Watchdog {n} ms",
+    "Task inibito": "Task inhibited",
+    "Non pianificati": "Unscheduled",
+    "Programmi": "Programs",
+    "Add-On Instructions": "Add-On Instructions",
+    "cartellaRoutine": "Routines",
+    "Tipi di dato": "Data Types",
+    "Definiti dall'utente": "User-Defined",
+    "Stringhe": "Strings",
+    "{n} membri — doppio clic per l'elenco": "{n} members — double-click for the list",
+    "Apri": "Open",
+    "Mostra XML…": "Show XML…",
+    "Mostra elenco tag": "Show Tag List",
+    "Mostra membri": "Show Members",
+    "Mostra XML del modulo…": "Show Module XML…",
+
+    # ui/tag_view.py
+    "Nome": "Name",
+    "Tipo di dato": "Data Type",
+    "Scope": "Scope",
+    "Tipo": "Type",
+    "Descrizione": "Description",
+    "Valore iniziale": "Initial Value",
+    "Alias di": "Alias For",
+    "Tutti": "All",
+    "Programma {name}": "Program {name}",
+    "Filtra per nome, tipo o descrizione": "Filter by name, type or description",
+    "Filtro:": "Filter:",
+    "Scope:": "Scope:",
+    "Doppio clic: cerca i riferimenti del tag · Tasto destro: modifica il tag":
+        "Double-click: find tag references · Right-click: edit the tag",
+    "Base (proposto da Claude)": "Base (proposed by Claude)",
+    "Base (da salvare)": "Base (unsaved)",
+    "Il tag verrà scritto nel file al prossimo salvataggio (Ctrl+S)":
+        "The tag will be written to the file on the next save (Ctrl+S)",
+    "Parametro {usage}": "{usage} Parameter",
+    "Locale": "Local",
+    " (modificato)": " (modified)",
+    "Modifiche da salvare (Ctrl+S): {desc}": "Changes to save (Ctrl+S): {desc}",
+    "{shown} / {total} tag": "{shown} / {total} tags",
+
+    # ui/new_tag_dialog.py
+    "Nuovo tag": "New Tag",
+    "Il tag viene scritto nel file L5X al prossimo salvataggio (Ctrl+S).":
+        "The tag is written to the L5X file on the next save (Ctrl+S).",
+    "nessuna (tag singolo)": "none (single tag)",
+    "Numero di elementi per creare un array (0 = tag singolo)": "Number of elements to create an array (0 = single tag)",
+    "facoltativa": "optional",
+    "Dimensione array": "Array dimension",
+    "Ambito (scope)": "Scope",
+    "Crea tag": "Create Tag",
+    "button\x04Annulla": "Cancel",
+
+    # ui/tag_edit_dialog.py
+    "Modifica tag {name}": "Edit Tag {name}",
+    "nuovo, da salvare": "new, unsaved",
+    "Commento del tag (facoltativo)": "Tag comment (optional)",
+    "es. Local:1:I.Data.0": "e.g. Local:1:I.Data.0",
+    "Il tipo di un alias è quello dell'indirizzo a cui punta": "The type of an alias is that of the address it points to",
+    "Dimensioni": "Dimensions",
+    "Il valore non può essere cambiato dalla logica": "The value cannot be changed by the logic",
+    "Costante": "Constant",
+    "Accesso esterno": "External Access",
+    "Le modifiche vengono scritte nel file L5X al prossimo salvataggio (Ctrl+S).":
+        "Changes are written to the L5X file on the next save (Ctrl+S).",
+    "Applica": "Apply",
+    "rung/righe": "rungs/lines",
+    "rung/riga": "rung/line",
+    "plurale\x04routine": "routines",
+    "singolare\x04routine": "routine",
+    "Rinominando, vengono aggiornati <b>{count}</b> {what} in {n_r} {routines}: {where}":
+        "Renaming updates <b>{count}</b> {what} in {n_r} {routines}: {where}",
+    "Nessun rung o riga ST usa questo tag: cambia solo il nome.":
+        "No rung or ST line uses this tag: only the name changes.",
+    "Alias aggiornati: {names}": "Aliases updated: {names}",
+    "Routine protette (non leggibili): {names}. Se usano il tag, vanno aggiornate in Studio 5000.":
+        "Protected routines (not readable): {names}. If they use the tag, they must be updated in Studio 5000.",
+    "Cambiando il tipo, il valore iniziale del tag viene azzerato.":
+        "Changing the type resets the tag's initial value.",
+
+    # ui/info_tabs.py
+    "scheda\x04Tag": "Tags",
+    "Nuovo tag…": "New Tag…",
+    "Crea un tag nuovo (scritto nel file al salvataggio)": "Create a new tag (written to the file on save)",
+    "Dimensione": "Dimension",
+    "Tipo di dato non più presente nel file": "Data type no longer present in the file",
+    "Stringa": "String",
+    "Definito dall'utente": "User-Defined",
+    "Tipo di dato <b>{name}</b>": "Data Type <b>{name}</b>",
+}

@@ -1,0 +1,89 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.00" TargetName="Nastro" TargetType="Program" TargetSubType="RLL" ContainsContext="true" Owner="Tecnico" ExportDate="Thu Nov 05 10:01:12 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Context" Name="Impianto_Demo">
+<DataTypes Use="Context">
+<DataType Name="UDT_Motore" Family="NoFamily" Class="User">
+<Members>
+<Member Name="ZZZZZZZZZZUDT_Motore0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="Marcia" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_Motore0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Comando di marcia]]>
+</Description>
+</Member>
+<Member Name="Termico" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_Motore0" BitNumber="1" ExternalAccess="Read/Write"/>
+</Members>
+</DataType>
+</DataTypes>
+<Tags Use="Context">
+<Tag Name="Emergenza_OK" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Catena di emergenza chiusa]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+</Tags>
+<Programs Use="Context">
+<Program Use="Target" Name="Nastro" TestEdits="false" MainRoutineName="Main" Disabled="false" UseAsFolder="false">
+<Tags>
+<Tag Name="M_Nastro" TagType="Base" DataType="UDT_Motore" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Motore nastro trasportatore]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[[0]]]>
+</Data>
+</Tag>
+<Tag Name="Velocita" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Data Format="L5K">
+<![CDATA[0.00000000e+000]]>
+</Data>
+</Tag>
+<Tag Name="Matrice" TagType="Base" DataType="DINT" Dimensions="4 4" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data Format="L5K">
+<![CDATA[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]]>
+</Data>
+</Tag>
+</Tags>
+<Routines>
+<Routine Name="Main" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Abilitazione nastro]]>
+</Comment>
+<Text>
+<![CDATA[XIC(Emergenza_OK)XIO(M_Nastro.Termico)OTE(M_Nastro.Marcia);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Text>
+<![CDATA[XIC(M_Nastro.Marcia)CPT(Velocita,Matrice[1,2]*0.5+ABS(Velocita-10.0));]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Text>
+<![CDATA[JSR(Calcoli,0);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="Calcoli" Type="ST">
+<STContent>
+<Line Number="0">
+<![CDATA[IF M_Nastro.Marcia THEN]]>
+</Line>
+<Line Number="1">
+<![CDATA[    Velocita := Velocita * 1.01;]]>
+</Line>
+<Line Number="2">
+<![CDATA[END_IF;]]>
+</Line>
+</STContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+</Controller>
+</RSLogix5000Content>

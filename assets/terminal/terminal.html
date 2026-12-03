@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Terminale</title>
+<link rel="stylesheet" href="xterm.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #1e1e1e; overflow: hidden; }
+  #term { position: absolute; top: 4px; right: 2px; bottom: 2px; left: 6px; }
+</style>
+<script src="xterm.js"></script>
+<script src="addon-fit.js"></script>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+</head>
+<body>
+<div id="term"></div>
+<script>
+  // Terminale di Logix Copilot: xterm.js disegna, Python (ConPTY) esegue. Parlano via QWebChannel.
+  const term = new Terminal({
+    fontFamily: '"Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace',
+    fontSize: 13,
+    cursorBlink: true,
+    scrollback: 5000,
+    theme: { background: "#1e1e1e", foreground: "#d4d4d4", cursor: "#d4d4d4", selectionBackground: "#264f78" }
+  });
+  const fit = new FitAddon.FitAddon();
+  term.loadAddon(fit);
+  term.open(document.getElementById("term"));
+  window.term = term;
+
+  function doFit() { try { fit.fit(); } catch (e) { /* pannello nascosto */ } }
+
+  new QWebChannel(qt.webChannelTransport, function (channel) {
+    const bridge = channel.objects.bridge;
+    bridge.output.connect(function (data) { term.write(data); });
+    term.onData(function (data) { bridge.input(data); });
+    term.onResize(function (size) { bridge.resize(size.cols, size.rows); });
+    // Ctrl+C con testo selezionato copia (come in Windows Terminal), altrimenti interrompe;
+    // Ctrl+Maiusc+C copia sempre. Ctrl+V incolla con il comportamento normale del browser.
+    term.attachCustomKeyEventHandler(function (e) {
+      if (e.type !== "keydown") return true;
+      const k = (e.key || "").toLowerCase();
+      if (e.ctrlKey && k === "c" && (e.shiftKey || term.hasSelection())) {
+        if (term.hasSelection()) { bridge.copy(term.getSelection()); term.clearSelection(); }
+        return false;
+      }
+      return true;
+    });
+    new ResizeObserver(doFit).observe(document.getElementById("term"));
+    doFit();
+    bridge.ready(term.cols, term.rows);
+    term.focus();
+  });
+</script>
+</body>
+</html>

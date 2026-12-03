@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.00" TargetName="Allarmi" TargetType="Routine" TargetSubType="RLL" ContainsContext="true" Owner="Tecnico" ExportDate="Thu Nov 05 10:03:40 2026" ExportOptions="References NoRawData L5KData DecoratedData Context RoutineLabels AliasReferences IOTags NoStringData ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Context" Name="Impianto_Demo">
+<DataTypes Use="Context">
+</DataTypes>
+<Tags Use="Context">
+<Tag Name="Allarme_Generale" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Allarme cumulativo]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Allarmi_Parola" TagType="Base" DataType="DINT" Dimensions="2" Radix="Binary" Constant="false" ExternalAccess="Read/Write">
+<Comments>
+<Comment Operand="[0].0">
+<![CDATA[A001: Termico pompa]]>
+</Comment>
+<Comment Operand="[0].1">
+<![CDATA[A002: Livello minimo]]>
+</Comment>
+</Comments>
+<Data Format="L5K">
+<![CDATA[[0,0]]]>
+</Data>
+</Tag>
+<Tag Name="Reset" TagType="Alias" AliasFor="Local:1:I.Data.3" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pulsante reset allarmi]]>
+</Description>
+</Tag>
+</Tags>
+<Programs Use="Context">
+<Program Use="Context" Name="MainProgram">
+<Tags Use="Context">
+</Tags>
+<Routines Use="Context">
+<Routine Use="Target" Name="Allarmi" Type="RLL">
+<Description>
+<![CDATA[Gestione allarmi]]>
+</Description>
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Allarme cumulativo]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(Allarmi_Parola[0].0) ,XIC(Allarmi_Parola[0].1) ]OTL(Allarme_Generale);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Text>
+<![CDATA[XIC(Reset)[CLR(Allarmi_Parola[0]) ,OTU(Allarme_Generale) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Text>
+<![CDATA[XIC(Local:1:I.Data.0)OTE(Local:2:O.Data.5);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+</Controller>
+</RSLogix5000Content>

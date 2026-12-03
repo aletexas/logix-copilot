@@ -1,0 +1,88 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.00" TargetName="Multilingua" TargetType="Controller" CurrentLanguage="it-IT" ContainsContext="false" Owner="Tecnico" ExportDate="Thu Nov 05 10:09:00 2026" ExportOptions="NoRawData L5KData DecoratedData ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Target" Name="Multilingua" ProcessorType="5069-L320ERS2" MajorRev="38" MinorRev="11" CurrentProjectLanguage="it-IT" ControllerLanguage="it-IT">
+<Description>
+<LocalizedDescription Lang="it-IT">
+<![CDATA[Progetto con documentazione in due lingue]]>
+</LocalizedDescription>
+<LocalizedDescription Lang="en-US">
+<![CDATA[Project documented in two languages]]>
+</LocalizedDescription>
+</Description>
+<DataTypes>
+</DataTypes>
+<Tags>
+<Tag Name="PB_Start" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<LocalizedDescription Lang="it-IT">
+<![CDATA[Pulsante avvio]]>
+</LocalizedDescription>
+<LocalizedDescription Lang="en-US">
+<![CDATA[Start pushbutton]]>
+</LocalizedDescription>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Timer_1" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Comments>
+<Comment Operand=".DN">
+<LocalizedComment Lang="it-IT">
+<![CDATA[Tempo scaduto]]>
+</LocalizedComment>
+</Comment>
+</Comments>
+<Data Format="L5K">
+<![CDATA[[0,1000,0]]]>
+</Data>
+</Tag>
+</Tags>
+<Programs>
+<Program Name="Principale" TestEdits="false" MainRoutineName="Main" Disabled="false" UseAsFolder="false">
+<Tags>
+</Tags>
+<Routines>
+<Routine Name="Main" Type="RLL">
+<Description>
+<LocalizedDescription Lang="it-IT">
+<![CDATA[Routine principale]]>
+</LocalizedDescription>
+</Description>
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<LocalizedComment Lang="it-IT">
+<![CDATA[Avvio motore]]>
+</LocalizedComment>
+<LocalizedComment Lang="en-US">
+<![CDATA[Motor start]]>
+</LocalizedComment>
+</Comment>
+<Text>
+<![CDATA[XIC(PB_Start)TON(Timer_1,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<LocalizedComment Lang="it-IT">
+<![CDATA[Uscita temporizzata
+seconda riga del commento]]>
+</LocalizedComment>
+</Comment>
+<Text>
+<![CDATA[XIC(Timer_1.DN)OTE(Uscita);]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Text>
+<![CDATA[XIO(PB_Start)RES(Timer_1);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+</Controller>
+</RSLogix5000Content>
