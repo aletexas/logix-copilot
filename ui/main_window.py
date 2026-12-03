@@ -41,6 +41,7 @@ from .tag_edit_dialog import TagEditDialog
 from .palette import InstructionPalette
 from .search_panel import SearchPanel
 from .theme import THEME, UI_FONT, apply_palette
+from .tour import TOUR_VERSION, TourDialog
 from .tree import ProjectTree
 from .welcome import WelcomePage
 from .xml_dialog import XmlDialog, routine_xml
@@ -171,6 +172,7 @@ class MainWindow(QMainWindow):
         self.welcome.openRequested.connect(self.open_dialog)
         self.welcome.pathRequested.connect(self.open_path)
         self.welcome.routineRequested.connect(self.open_routine)
+        self.welcome.tourRequested.connect(self.show_tour)
         self.center = QStackedWidget(central)  # benvenuto quando non c'è nessuna scheda, altrimenti le schede
         self.center.addWidget(self.welcome)
         self.center.addWidget(self.tabs)
@@ -352,6 +354,8 @@ class MainWindow(QMainWindow):
         self.a_dark.setChecked(self.settings.value("dark", False, type=bool))
         self.a_quit = self._act(tr("&Esci"), self.close, QKeySequence.StandardKey.Quit)
         self.a_about = self._act(tr("&Informazioni"), self._about)
+        self.a_tour = self._act(tr("&Tour guidato…"), lambda: self.show_tour(), None, None, False,
+                                tr("La finestra, i pulsanti, i colori, come lavora Claude e le scorciatoie"))
         # lingua dell'interfaccia: i nomi restano nella propria lingua, il cambio vale dal riavvio
         self.lang_group = QActionGroup(self)
         self.lang_group.setExclusive(True)
@@ -461,6 +465,8 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addAction(self.a_claude_help)
         m = mb.addMenu(tr("&?"))
+        m.addAction(self.a_tour)
+        m.addSeparator()
         m.addAction(self.a_about)
 
         tb = QToolBar(tr("Principale"), self)
@@ -1531,6 +1537,23 @@ class MainWindow(QMainWindow):
                              "<br><br>Il file non viene mai bloccato, non viene scritto se non ci sono modifiche e al "
                              "salvataggio cambiano solo le routine modificate.", app=APP_NAME, version=version_label()))
 
+    # ------------------------------------------------------------ tour guidato
+    def show_tour(self, start: int = 0) -> TourDialog:
+        """Apre il tour (modale, senza bloccare: i test possono guidarlo) e lo segna come visto."""
+        dlg = TourDialog(self, start)
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dlg.open()
+        # segnato subito: se l'app viene chiusa con il tour aperto non ricompare al prossimo avvio
+        self.settings.setValue("tour_version", TOUR_VERSION)
+        return dlg
+
+    def maybe_show_tour(self) -> bool:
+        """Al primo avvio (o quando il tour è cambiato molto) lo apre da solo."""
+        if self.settings.value("tour_version", 0, type=int) >= TOUR_VERSION:
+            return False
+        self.show_tour()
+        return True
+
     # ------------------------------------------------------------ Claude Code
     def set_claude(self, on: bool, remember: bool = True) -> bool:
         """Avvia o ferma il server locale per Claude Code. False se non è partito."""
@@ -1863,4 +1886,5 @@ def run(argv: list[str]) -> int:
     files = [a for a in argv[1:] if not a.startswith("-")]
     if files:
         w.open_path(files[0])
+    QTimer.singleShot(0, w.maybe_show_tour)  # dopo la prima visualizzazione: il tour si apre sopra la finestra
     return app.exec()

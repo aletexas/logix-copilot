@@ -13,9 +13,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from ui.icons import app_icon  # noqa: E402
+from ui.icons import APP_ICON_SIZES, app_icon  # noqa: E402
 
-SIZES = (16, 24, 32, 48, 64, 128, 256)
+SIZES = APP_ICON_SIZES
 
 
 def main(out: str) -> None:

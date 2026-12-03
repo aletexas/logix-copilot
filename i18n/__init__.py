@@ -22,7 +22,7 @@ import importlib
 DEFAULT_LANGUAGE = "it"
 LANGUAGES = {"it": "Italiano", "en": "English"}
 # moduli con il catalogo inglese, uno per area dell'app
-_EN_MODULES = ("en_main", "en_ladder", "en_claude", "en_tags", "en_model")
+_EN_MODULES = ("en_main", "en_ladder", "en_claude", "en_tags", "en_model", "en_tour")
 
 _lang = DEFAULT_LANGUAGE
 _catalog: dict[str, str] = {}

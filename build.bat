@@ -28,6 +28,7 @@ echo === PyInstaller ===
     --exclude-module pytest ^
     --add-data "assets\terminal;assets\terminal" ^
     --collect-all winpty ^
+    --collect-submodules i18n ^
     --exclude-module PySide6.QtQml ^
     --exclude-module PySide6.QtQuick ^
     --exclude-module PySide6.Qt3DCore ^

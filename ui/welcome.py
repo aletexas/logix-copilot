@@ -18,6 +18,7 @@ class WelcomePage(QWidget):
     openRequested = Signal()
     pathRequested = Signal(str)
     routineRequested = Signal(object)
+    tourRequested = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -45,6 +46,13 @@ class WelcomePage(QWidget):
         self.open_btn = QPushButton(tr("Apri un file L5X…"), box)
         self.open_btn.setMinimumHeight(30)
         self.open_btn.clicked.connect(self.openRequested.emit)
+        # link discreto al tour guidato (al primo avvio si apre da solo; qui per chi l'ha saltato)
+        self.tour_btn = QPushButton(tr("Prima volta qui? Fai il tour guidato"), box)
+        self.tour_btn.setFlat(True)
+        self.tour_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.tour_btn.setStyleSheet("QPushButton { color: palette(link); border: none; padding: 0; text-align: left; }"
+                                    "QPushButton:hover { text-decoration: underline; }")
+        self.tour_btn.clicked.connect(self.tourRequested.emit)
         self.list_title = QLabel(box)
         lf = QFont(UI_FONT)
         lf.setBold(True)
@@ -53,9 +61,10 @@ class WelcomePage(QWidget):
         self.items.setMaximumHeight(240)
         self.items.itemActivated.connect(self._activate)
         self.items.itemClicked.connect(self._activate)
-        for w in (self.title, self.subtitle, self.open_btn, self.list_title, self.items):
+        for w in (self.title, self.subtitle, self.open_btn, self.tour_btn, self.list_title, self.items):
             lay.addWidget(w)
         lay.setAlignment(self.open_btn, Qt.AlignmentFlag.AlignLeft)
+        lay.setAlignment(self.tour_btn, Qt.AlignmentFlag.AlignLeft)
         row = QVBoxLayout()
         row.addWidget(box, 0, Qt.AlignmentFlag.AlignHCenter)
         outer.addLayout(row)
@@ -72,6 +81,7 @@ class WelcomePage(QWidget):
                                  "finestra. Il file non viene mai bloccato: puoi continuare a modificarlo con altri "
                                  "programmi mentre è aperto qui."))
         self.open_btn.show()
+        self.tour_btn.show()
         self.items.clear()
         for p in recent:
             it = QListWidgetItem(os.path.basename(p))
@@ -88,6 +98,7 @@ class WelcomePage(QWidget):
         self.subtitle.setText(summary + tr("\n\nApri una routine con un doppio clic nell'albero a sinistra. "
                                            "F8 porta al prossimo rung cambiato; Ctrl+Maiusc+F cerca in tutto il progetto."))
         self.open_btn.hide()
+        self.tour_btn.hide()
         self.items.clear()
         for key, label in changed:
             it = QListWidgetItem(label)

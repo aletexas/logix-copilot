@@ -447,30 +447,109 @@ TOOLBAR_ICONS = ("open", "save", "reload", "diff_prev", "diff_next", "accept", "
                  "rung_edit", "rung_delete", "move_up", "move_down")
 
 
+# --------------------------------------------------------------- icona dell'applicazione
+# Un rung |—( ✦ )—| su una piastrella blu: barre di alimentazione e filo bianchi, bobina arancio
+# (il colore delle uscite nella palette) e dentro la bobina la stella dell'assistente.
+# Niente contatto: con barre, contatto e bobina i tratti verticali erano troppi e a 16-24 px si
+# confondevano ("HЮH"). Sopra i 32 px il disegno è su griglia 64; a 16 e 24 px (barra del titolo,
+# barra delle applicazioni) è ridisegnato a pixel interi e la bobina diventa un pallino arancio.
+
+APP_ICON_SIZES = (16, 24, 32, 48, 64, 128, 256)
+_APP_TILE = ("#3388F6", "#1443AE")  # sfumatura della piastrella (alto, basso)
+_APP_SPARK = QColor("#FFF1D2")
+_APP_SHADOW = QColor(8, 30, 90, 70)
+_APP_PIXELS = {  # dimensione: (raggio della piastrella, rettangoli bianchi x y w h, pallino della bobina)
+    16: (3.5, ((2, 3, 2, 10), (12, 3, 2, 10), (4, 7, 2, 2), (10, 7, 2, 2)), QRectF(5.4, 5.4, 5.2, 5.2)),
+    24: (5.0, ((3, 4, 2, 16), (19, 4, 2, 16), (5, 11, 3, 2), (16, 11, 3, 2)), QRectF(9.0, 9.0, 6.0, 6.0)),
+}
+
+
+def _sparkle(cx: float, cy: float, r: float, waist: float = 0.2) -> QPainterPath:
+    """Stella a quattro punte con i lati concavi."""
+    c = QPointF(cx, cy)
+    tips = [QPointF(cx, cy - r), QPointF(cx + r, cy), QPointF(cx, cy + r), QPointF(cx - r, cy)]
+    path = QPainterPath()
+    path.moveTo(tips[0])
+    for a, b in zip(tips, tips[1:] + tips[:1]):
+        path.quadTo(c + (a + b - c * 2) * waist, b)
+    path.closeSubpath()
+    return path
+
+
+def _app_tile(p: QPainter, rect: QRectF, radius: float, rim: bool) -> QPainterPath:
+    tile = QPainterPath()
+    tile.addRoundedRect(rect, radius, radius)
+    g = QLinearGradient(0.0, rect.top(), 0.0, rect.bottom())
+    g.setColorAt(0.0, QColor(_APP_TILE[0]))
+    g.setColorAt(1.0, QColor(_APP_TILE[1]))
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(QBrush(g))
+    p.drawPath(tile)
+    if rim:  # bordo interno chiaro in alto che sfuma verso il basso: dà spessore senza stacchi netti
+        fade = QLinearGradient(0.0, rect.top(), 0.0, rect.top() + rect.height() * 0.45)
+        fade.setColorAt(0.0, QColor(255, 255, 255, 90))
+        fade.setColorAt(1.0, QColor(255, 255, 255, 0))
+        inner = QPainterPath()
+        inner.addRoundedRect(rect.adjusted(0.6, 0.6, -0.6, -0.6), radius - 0.6, radius - 0.6)
+        p.setPen(QPen(QBrush(fade), 1.2))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPath(inner)
+    return tile
+
+
+def _app_rung(p: QPainter, line, coil, spark) -> None:
+    """Il rung su griglia 64: barre, filo, i due archi della bobina e la stella al centro."""
+    y = cx = 32.0
+    off, w, h = 4.2, 12.5, 24.0  # scostamento di ciascun arco dal centro, larghezza e altezza dell'ellisse
+    reach = off + w / 2
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.setPen(_pen(line, 4.6))
+    for x in (12.0, 52.0):
+        p.drawLine(QPointF(x, 13.0), QPointF(x, 51.0))
+    p.setPen(_pen(line, 3.4))
+    p.drawLine(QPointF(12.0, y), QPointF(cx - reach + 1.0, y))
+    p.drawLine(QPointF(cx + reach - 1.0, y), QPointF(52.0, y))
+    p.setPen(_pen(coil, 4.4))
+    p.drawArc(QRectF(cx - off - w / 2, y - h / 2, w, h), 116 * 16, 128 * 16)
+    p.drawArc(QRectF(cx + off - w / 2, y - h / 2, w, h), -64 * 16, 128 * 16)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(spark)
+    p.drawPath(_sparkle(cx, y, 7.0))
+
+
+def _draw_app_icon(p: QPainter, size: int) -> None:
+    if size in _APP_PIXELS:
+        radius, bars, dot = _APP_PIXELS[size]
+        _app_tile(p, QRectF(0.5, 0.5, size - 1.0, size - 1.0), radius, rim=False)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, False)  # tratti sui pixel interi: nitidi
+        for x, y, w, h in bars:
+            p.fillRect(x, y, w, h, QColor("white"))
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(_grad("orange", False, dot.top(), dot.bottom()))
+        p.drawEllipse(dot)
+        return
+    p.scale(size / 64.0, size / 64.0)
+    detailed = size >= 48  # bordo chiaro e ombra a 32 px sarebbero solo sporcizia
+    p.setClipPath(_app_tile(p, QRectF(2, 2, 60, 60), 13.5, rim=detailed))
+    if detailed:  # ombra appena sotto il disegno: lo stacca dalla piastrella
+        p.save()
+        p.translate(0, 1.4)
+        _app_rung(p, _APP_SHADOW, _APP_SHADOW, _APP_SHADOW)
+        p.restore()
+    _app_rung(p, QColor("white"), _grad("orange", False, 20, 44), _APP_SPARK)
+
+
 @lru_cache(maxsize=None)
 def app_icon() -> QIcon:
-    """Icona dell'applicazione: due barre di alimentazione con un contatto e una bobina."""
+    """Icona dell'applicazione (finestra ed EXE: tools/make_icon.py ne ricava il file .ico)."""
     ic = QIcon()
-    for size in (16, 24, 32, 48, 64, 128, 256):
+    for size in APP_ICON_SIZES:
         pm = QPixmap(size, size)
         pm.fill(Qt.GlobalColor.transparent)
         p = QPainter(pm)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        k = size / 64.0
-        p.setBrush(QColor("#1565c0"))
-        p.setPen(Qt.PenStyle.NoPen)
-        p.drawRoundedRect(QRectF(2 * k, 2 * k, 60 * k, 60 * k), 12 * k, 12 * k)
-        pen = QPen(QColor("white"), max(1.5, 4 * k))
-        p.setPen(pen)
-        p.drawLine(QPointF(12 * k, 12 * k), QPointF(12 * k, 52 * k))
-        p.drawLine(QPointF(52 * k, 12 * k), QPointF(52 * k, 52 * k))
-        p.drawLine(QPointF(12 * k, 32 * k), QPointF(22 * k, 32 * k))
-        p.drawLine(QPointF(22 * k, 24 * k), QPointF(22 * k, 40 * k))
-        p.drawLine(QPointF(28 * k, 24 * k), QPointF(28 * k, 40 * k))
-        p.drawLine(QPointF(28 * k, 32 * k), QPointF(36 * k, 32 * k))
-        p.drawArc(QRectF(36 * k, 25 * k, 7 * k, 14 * k), 90 * 16, 180 * 16)
-        p.drawArc(QRectF(38 * k, 25 * k, 7 * k, 14 * k), -90 * 16, 180 * 16)
-        p.drawLine(QPointF(45 * k, 32 * k), QPointF(52 * k, 32 * k))
+        _draw_app_icon(p, size)
         p.end()
         ic.addPixmap(pm)
     return ic

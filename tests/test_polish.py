@@ -177,3 +177,13 @@ def test_rung_commands_in_context_menu_with_icons(win, tmp_l5x):
     win.set_dark(True)
     assert tab.a_add_above.icon().cacheKey() != light
     win.set_dark(False)
+
+
+def test_app_icon_drawn_at_every_ico_size(qapp):
+    from ui.icons import APP_ICON_SIZES, app_icon
+    ic = app_icon()
+    assert sorted(s.width() for s in ic.availableSizes()) == sorted(APP_ICON_SIZES)
+    for size in (16, 24, 256):  # al centro la bobina: pallino arancio a 16/24 px, stella chiara nei formati grandi
+        c = ic.pixmap(size, size).toImage().pixelColor(size // 2, size // 2)
+        assert c.alpha() == 255 and c.red() > 200 and c.blue() < (240 if size == 256 else 120), (size, c.name())
+    assert ic.pixmap(256, 256).toImage().pixelColor(0, 0).alpha() == 0  # angoli trasparenti
