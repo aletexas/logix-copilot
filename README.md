@@ -1,18 +1,49 @@
 # Logix Copilot
 
-A viewer/editor for the logic stored in Rockwell Studio 5000 L5X files, designed to work
-side by side with an AI agent that edits the same file on disk.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+
+A viewer/editor for the ladder (RLL) and Structured Text logic stored in Studio 5000 / Logix
+Designer **L5X export files**, designed to work side by side with an AI agent (Claude Code) that
+reads and edits the same file on disk.
+
+> [!IMPORTANT]
+> **Unofficial, independent project.** Logix Copilot is **not** affiliated with, endorsed by,
+> sponsored by or otherwise connected to **Rockwell Automation, Inc.**, **Microsoft Corporation**
+> (including GitHub and its *Copilot* products) or **Anthropic, PBC**. See the
+> [Disclaimer](#disclaimer).
+
+> [!WARNING]
+> Logix Copilot edits PLC program files. It does not compile, verify or download logic. Always
+> review every change in Studio 5000 / Logix Designer and test it before it reaches a real
+> controller: wrong logic on a running machine can damage equipment or hurt people.
 
 > **Language:** the user interface is available in English and Italian. On first start it follows
 > the Windows language (Italian on an Italian system, English otherwise); change it from
 > *View → Language / Lingua* (the app offers to restart, reopening the same file).
 
-> Status: **Phase 4 complete** (EXE, global search and tag cross-references, tag list,
-> raw XML, dark theme). Planned: graphical rung editing (toolbar, drag & drop).
+> Status: **version 2.3.0**. Ladder and ST viewing and editing (text and graphical), surgical
+> save, live diff of changes made on disk, global search and tag cross-references, tag creation
+> and editing, Claude Code integration (MCP) and an embedded terminal, guided tour, dark theme.
+> Not yet supported: FBD/SFC editing, deleting tags (see [Known limitations](#known-limitations)).
+
+## Requirements
+
+- **Windows 10 or 11** (64-bit). The app uses Windows-only APIs (`ReplaceFileW`, ConPTY via
+  `pywinpty`, PowerShell); it does not run on macOS or Linux.
+- **Python 3.12** to run from source or build the EXE (not needed to run a built EXE).
+- **L5X files** exported from Studio 5000 / Logix Designer (whole controller, program, routine,
+  rung or AOI exports; v20–v38). Studio 5000 itself is **not** required to open or edit them, but
+  you need it to import the result back into a project.
+- **Optional:** [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) and a Claude
+  account, for the AI features. Everything else works without it.
 
 ## Running from source
 
 ```bat
+git clone https://github.com/aletexas/logix-copilot.git
+cd logix-copilot
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python main.py [path\to\file.L5X]
@@ -41,6 +72,10 @@ shown in *? → Informazioni* (About), at the bottom of the start page and in th
 
 ## Usage
 
+- **Guided tour**: on first start a short tour (7 steps) opens over the window: the layout, the toolbar
+  buttons, the change colours, how to connect Claude and how it handles requests, the keyboard shortcuts.
+  It opens only once (setting `tour_version`); *? → Tour guidato* (getting started tour) or the link on the
+  start page opens it again. Arrow keys or Enter move between steps.
 - **Open**: Ctrl+O, drag an `.L5X` onto the window, *File → File recenti* (recent files) or a
   command-line argument.
 - **Reload**: F5. With *File → Aggiornamento automatico* (auto refresh) enabled the file is
@@ -322,6 +357,7 @@ language is read at startup (setting `language`), before the GUI modules are imp
 | `ui/routine_tab.py` | routine tab: ladder/ST view and editing |
 | `ui/rung_editor.py` | neutral-text editor with preview and validation |
 | `ui/compare_dialog.py` | side-by-side comparison and conflict dialog |
+| `ui/tour.py` | guided tour shown on first start (*? → Tour guidato*) |
 | `l5x/search.py` | global search and tag cross-references |
 | `l5x/tag_edit.py`, `l5x/tag_change.py` | tag creation and editing (including reference renaming) |
 | `ui/new_tag_dialog.py`, `ui/tag_edit_dialog.py` | tag creation and editing dialogs |
@@ -371,8 +407,60 @@ language is read at startup (setting `language`), before the GUI modules are imp
 - The single-file EXE takes a few seconds to start and some antivirus products may flag it
   (a typical PyInstaller false positive).
 
+## Contributing
+
+Issues and pull requests are welcome. Before opening a pull request:
+
+- run `python -m pytest` (all tests must pass; the GUI tests run offscreen);
+- write user-visible texts in Italian inside `tr()` and add the English translation (see
+  [Translations](#translations));
+- **never commit real PLC projects** or anything taken from a customer or employer: add only
+  small synthetic fixtures under `tests/fixtures/` (the `.gitignore` blocks `.L5X`/`.ACD` files
+  everywhere else).
+
+Security problems: see [SECURITY.md](SECURITY.md), do not open a public issue.
+
+## License
+
+Logix Copilot is released under the [MIT License](LICENSE).
+
+### Third-party software
+
+The source code in this repository is MIT-licensed. It depends on, or bundles, the following
+third-party components, each under its own license:
+
+| Component | Use | License |
+|---|---|---|
+| [xterm.js](https://github.com/xtermjs/xterm.js) (+ `addon-fit`) | terminal rendering, bundled in `assets/terminal/` | MIT ([`LICENSE-xterm.txt`](assets/terminal/LICENSE-xterm.txt)) |
+| [Qt for Python / PySide6](https://doc.qt.io/qtforpython/) (incl. Qt WebEngine) | user interface | LGPL-3.0 (or commercial) |
+| [lxml](https://lxml.de/) | XML parsing | BSD-3-Clause |
+| [pywinpty](https://github.com/andfoy/pywinpty) | Windows pseudo-console for the terminal | MIT |
+| [PyInstaller](https://pyinstaller.org/) | builds the EXE (build-time only) | GPL-2.0 with bootloader exception |
+
+PySide6, lxml and pywinpty are installed from PyPI and are not part of this repository. A built
+`Logix_Copilot.exe` **does** contain them: if you redistribute the EXE you must also comply with
+their licenses (in particular the LGPL-3.0 terms of Qt/PySide6).
+
 ## Disclaimer
 
-Logix Copilot is an independent project and is not affiliated with, endorsed by or sponsored by
-Rockwell Automation. Rockwell Automation, Studio 5000, Logix Designer and related names are
-trademarks of their respective owners and are used here only to describe compatibility.
+Logix Copilot is an independent, unofficial open-source project. It is **not affiliated with,
+endorsed by, sponsored by or supported by**:
+
+- **Rockwell Automation, Inc.** Rockwell Automation, Allen-Bradley, Studio 5000, Studio 5000
+  Logix Designer, RSLogix 5000, ControlLogix, CompactLogix and GuardLogix are trademarks of
+  Rockwell Automation, Inc. "Logix" in this project's name refers only to the L5X file format it
+  reads and does not imply any relationship with Rockwell Automation.
+- **Microsoft Corporation.** Microsoft, Windows, PowerShell, GitHub, Microsoft Copilot and
+  GitHub Copilot are trademarks of Microsoft Corporation. "Copilot" in this project's name is
+  used in its generic sense of "assistant" and does not refer to, or imply any relationship
+  with, Microsoft Copilot or GitHub Copilot. Logix Copilot does not use any Microsoft AI service.
+- **Anthropic, PBC.** Claude and Claude Code are trademarks of Anthropic, PBC. Logix Copilot
+  only offers an optional connection to Claude Code, which you install and sign in to with your
+  own account under Anthropic's terms.
+
+All other product and company names are trademarks of their respective owners and are used here
+only to describe compatibility.
+
+The software is provided "as is", without warranty of any kind (see [LICENSE](LICENSE)). You are
+solely responsible for any logic you edit with it and for checking it before use on real
+equipment.

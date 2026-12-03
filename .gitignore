@@ -15,3 +15,33 @@ _build_info.py
 
 # Impostazioni locali di Claude Code, screenshot e skill
 .claude/
+CLAUDE.local.md
+.mcp.json
+
+# Repository pubblico: mai versionare progetti PLC reali. Gli unici L5X ammessi sono i
+# fixture sintetici in tests/fixtures.
+*.L5X
+*.l5x
+*.L5K
+*.l5k
+*.ACD
+*.acd
+!tests/fixtures/*.L5X
+
+# Backup della storia git e archivi: non devono finire online
+*.bundle
+*.zip
+*.7z
+
+# Segreti e configurazioni locali
+.env
+.env.*
+*.pem
+*.key
+
+# Editor e sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
